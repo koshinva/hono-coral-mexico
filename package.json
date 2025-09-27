@@ -8,18 +8,22 @@
     "db:up": "docker compose up -d",
     "db:generate:migration": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "open:api": "open-cli http://localhost:3000/api/docs"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/pg": "^8.15.5",
-    "drizzle-kit": "^0.31.5"
+    "drizzle-kit": "^0.31.5",
+    "open-cli": "^8.0.0"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.7.2",
+    "@scalar/hono-api-reference": "^0.9.19",
+    "better-auth": "^1.3.18",
     "drizzle-orm": "^0.44.5",
     "drizzle-seed": "^0.3.1",
     "hono": "^4.9.7",

@@ -4,6 +4,7 @@ import expenses from './routes/expenses';
 import { auth } from './lib/auth';
 import { Scalar } from '@scalar/hono-api-reference';
 import { authMiddleware } from './middlewares/authMiddleware';
+import { HTTPException } from 'hono/http-exception';
 
 const app = new Hono<{
   Variables: {
@@ -27,5 +28,20 @@ app.get(
   })
 );
 app.route('/', expenses);
+
+app.onError((err, c) => {
+  if (err instanceof HTTPException) {
+    return err.getResponse();
+  }
+  return c.json(
+    {
+      success: false,
+      message: err.message,
+      error: err,
+      stack: process.env.NODE_ENV === 'production' ? null : err.stack,
+    },
+    500
+  );
+});
 
 export default app;

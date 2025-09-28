@@ -10,13 +10,12 @@ app.use(logger());
 app.on(['POST', 'GET'], '/auth/*', (c) => {
   return auth.handler(c.req.raw);
 });
+
 app.get(
   '/docs',
   Scalar({
     pageTitle: 'API Documentation',
-    sources: [
-      { url: '/api/auth/open-api/generate-schema', title: 'Auth' },
-    ],
+    sources: [{ url: '/api/auth/open-api/generate-schema', title: 'Auth' }],
   })
 );
 app.route('/', expenses);

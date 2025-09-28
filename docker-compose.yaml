@@ -13,6 +13,14 @@ services:
       POSTGRES_DB: app_db
     volumes:
       - db_data:/var/lib/postgresql/data
+  
+  mailhog:
+    image: mailhog/mailhog
+    container_name: mailhog_hono
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
 
 volumes:
   db_data:

@@ -1,24 +1,36 @@
 import { Hono } from 'hono';
 import { logger } from 'hono/logger';
-import expenses from './routes/expenses';
 import { auth } from './lib/auth';
 import { Scalar } from '@scalar/hono-api-reference';
 import { authMiddleware } from './middlewares/authMiddleware';
 import { HTTPException } from 'hono/http-exception';
+import { todosRoute } from './routes/todosRouter';
+import type { HonoEnv } from './types/HonoEnv';
+import { cors } from 'hono/cors';
 
-const app = new Hono<{
-  Variables: {
-    user: typeof auth.$Infer.Session.user | null;
-    session: typeof auth.$Infer.Session.session | null;
-  };
-}>().basePath('/api');
+const app = new Hono<HonoEnv>().basePath('/api');
 
 app.use(logger());
-app.use("*", authMiddleware);
+
+app.use('*', authMiddleware);
+
+app.use(
+  '/auth/*',
+  cors({
+    origin: 'http://localhost:3000',
+    allowHeaders: ['Content-Type', 'Authorization'],
+    allowMethods: ['POST', 'GET', 'OPTIONS'],
+    exposeHeaders: ['Content-Length'],
+    maxAge: 600,
+    credentials: true,
+  })
+);
 
 app.on(['POST', 'GET'], '/auth/*', (c) => {
   return auth.handler(c.req.raw);
 });
+
+app.route('/', todosRoute);
 
 app.get(
   '/docs',
@@ -27,9 +39,9 @@ app.get(
     sources: [{ url: '/api/auth/open-api/generate-schema', title: 'Auth' }],
   })
 );
-app.route('/', expenses);
 
 app.onError((err, c) => {
+  console.log({ err });
   if (err instanceof HTTPException) {
     return err.getResponse();
   }

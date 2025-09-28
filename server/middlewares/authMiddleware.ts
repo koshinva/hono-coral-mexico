@@ -1,7 +1,8 @@
-import { auth } from "@/lib/auth";
-import type { Context, Next } from "hono";
+import { auth } from '@/lib/auth';
+import type { HonoEnv } from '@/types/HonoEnv';
+import { createMiddleware } from 'hono/factory';
 
-export const authMiddleware = async (c: Context, next: Next) => {
+export const authMiddleware = createMiddleware<HonoEnv>(async (c, next) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
   if (!session) {
     c.set('user', null);
@@ -11,4 +12,4 @@ export const authMiddleware = async (c: Context, next: Next) => {
   c.set('user', session.user);
   c.set('session', session.session);
   return next();
-};
+});
